@@ -1,0 +1,83 @@
+{
+  "dataset": "fraud_detection.csv",
+  "sha256": "f6a1735df7e7d243b2b77f976cf3e6394cef333ed87c951c53420e028c820f72",
+  "source_rows": 28745,
+  "clean_rows": 28680,
+  "fraud_rows": 8152,
+  "genuine_rows": 20528,
+  "duplicates_removed": 65,
+  "transaction_types": {
+    "CASH_IN": 4532,
+    "CASH_OUT": 11337,
+    "DEBIT": 126,
+    "PAYMENT": 6903,
+    "TRANSFER": 5782
+  },
+  "random_state": 42,
+  "test_size": 0.2,
+  "threshold": 0.5,
+  "scikit_learn_version": "1.10.0",
+  "selected_model": "adaboost",
+  "models": [
+    {
+      "algorithm": "logistic_regression",
+      "label": "Logistic Regression",
+      "train_rows": 22944,
+      "test_rows": 5736,
+      "metrics": {
+        "accuracy": 0.9968619246861925,
+        "precision": 0.995085995085995,
+        "recall": 0.9938650306748467,
+        "f1_score": 0.994475138121547,
+        "roc_auc": 0.9978487265381502,
+        "pr_auc": 0.9973985985775592
+      },
+      "confusion_matrix": {
+        "tn": 4098,
+        "fp": 8,
+        "fn": 10,
+        "tp": 1620
+      }
+    },
+    {
+      "algorithm": "multinomial_nb",
+      "label": "Multinomial Naive Bayes",
+      "train_rows": 22944,
+      "test_rows": 5736,
+      "metrics": {
+        "accuracy": 0.9907601115760112,
+        "precision": 0.9747140276941602,
+        "recall": 0.9932515337423313,
+        "f1_score": 0.9838954725007596,
+        "roc_auc": 0.9978113728525366,
+        "pr_auc": 0.9967370694713518
+      },
+      "confusion_matrix": {
+        "tn": 4064,
+        "fp": 42,
+        "fn": 11,
+        "tp": 1619
+      }
+    },
+    {
+      "algorithm": "adaboost",
+      "label": "AdaBoost Classifier",
+      "train_rows": 22944,
+      "test_rows": 5736,
+      "metrics": {
+        "accuracy": 0.99860529986053,
+        "precision": 0.999384236453202,
+        "recall": 0.9957055214723927,
+        "f1_score": 0.9975414874001229,
+        "roc_auc": 0.9993677515173067,
+        "pr_auc": 0.9990343164098485
+      },
+      "confusion_matrix": {
+        "tn": 4105,
+        "fp": 1,
+        "fn": 7,
+        "tp": 1623
+      }
+    }
+  ]
+}

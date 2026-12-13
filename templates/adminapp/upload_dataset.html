@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Upload dataset{% endblock %}
+{% block content %}
+<div class="page-header"><p class="eyebrow">Data collection and preprocessing</p><h1>Upload a transaction dataset</h1><p>Validation runs before the file is stored. Invalid schemas, labels, negative balances, and insufficient class counts are rejected.</p></div>
+<div class="grid grid-2 align-start">
+  <section class="card">
+    <h2>CSV file</h2>
+    <form method="post" enctype="multipart/form-data" class="form-stack" data-loading="Validating…">
+      {% csrf_token %}
+      {% include "includes/form.html" %}
+      <button class="btn btn-primary" type="submit">Validate and upload</button>
+    </form>
+  </section>
+  <aside class="card prose">
+    <h2>Expected schema</h2>
+    <ul class="schema-list"><li><code>type</code>: CASH_OUT, PAYMENT, CASH_IN, TRANSFER, or DEBIT</li><li><code>amount</code>: nonnegative transaction amount</li><li><code>oldbalanceOrg</code>, <code>newbalanceOrig</code>: origin balances</li><li><code>oldbalanceDest</code>, <code>newbalanceDest</code>: destination balances</li><li><code>isFraud</code>: binary target, 0 or 1</li></ul>
+    <p class="small">Extra columns are ignored. Missing feature values are imputed inside each training pipeline; missing targets are rejected. At least 40 unique rows and 5 rows per class are required.</p>
+  </aside>
+</div>
+{% endblock %}

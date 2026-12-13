@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load ml_extras %}
+{% block title %}Datasets{% endblock %}
+{% block content %}
+<div class="page-header page-header-row"><div><p class="eyebrow">Private data storage</p><h1>Transaction datasets</h1><p>CSV files are validated before upload and are downloadable only by authenticated staff.</p></div><a class="btn btn-primary" href="{% url 'staff:upload_dataset' %}">Upload dataset</a></div>
+<div class="card table-card">
+  {% if page_obj.object_list %}<div class="table-wrap"><table><thead><tr><th>Dataset</th><th class="numeric">Clean rows</th><th class="numeric">Fraud rate</th><th class="numeric">Duplicates removed</th><th class="numeric">Model runs</th><th>Uploaded</th><th></th></tr></thead><tbody>
+  {% for item in page_obj %}<tr><td><strong>{{ item.original_name }}</strong></td><td class="numeric">{{ item.row_count }}</td><td class="numeric">{{ item.fraud_rate|percent }}</td><td class="numeric">{{ item.duplicate_count }}</td><td class="numeric">{{ item.evaluation_count }}</td><td>{{ item.created_at|date:"d M Y, H:i" }}</td><td><a href="{% url 'staff:dataset_detail' pk=item.pk %}">Open →</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{% include "includes/empty.html" with title="No datasets uploaded" message="Upload a transaction CSV to preview data and train fraud-detection models." %}{% endif %}
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load ml_extras %}
+{% block title %}{{ dataset.original_name }}{% endblock %}
+{% block content %}
+<div class="page-header page-header-row">
+  <div><p class="eyebrow">Dataset #{{ dataset.pk }}</p><h1 style="overflow-wrap:anywhere">{{ dataset.original_name }}</h1><p>Uploaded {{ dataset.created_at|date:"d M Y, H:i" }}{% if dataset.uploaded_by %} by {{ dataset.uploaded_by.email }}{% endif %}</p></div>
+  <div class="button-row"><a class="btn btn-secondary" href="{% url 'staff:download_dataset' pk=dataset.pk %}">Download CSV</a><a class="btn btn-primary" href="{% url 'staff:models' %}?dataset={{ dataset.pk }}">Train models</a></div>
+</div>
+<div class="stat-grid">
+  <div class="card stat-card"><span class="stat-label">Clean rows</span><strong class="stat-value">{{ dataset.row_count }}</strong><span class="stat-note">After exact deduplication</span></div>
+  <div class="card stat-card"><span class="stat-label">Fraud cases</span><strong class="stat-value">{{ dataset.fraud_count }}</strong><span class="stat-note">{{ dataset.fraud_rate|percent }} of clean rows</span></div>
+  <div class="card stat-card"><span class="stat-label">Genuine cases</span><strong class="stat-value">{{ dataset.genuine_count }}</strong><span class="stat-note">Negative class</span></div>
+  <div class="card stat-card"><span class="stat-label">Duplicates removed</span><strong class="stat-value">{{ dataset.duplicate_count }}</strong><span class="stat-note">Prevent split leakage</span></div>
+</div>
+<section class="card" style="margin-bottom:1.2rem">
+  <div class="card-header"><h2>Model training</h2><span class="muted small">Same stratified split for every algorithm</span></div>
+  <form method="post" action="{% url 'staff:train' pk=dataset.pk %}" class="button-row" data-loading="Training all models…">{% csrf_token %}<input type="hidden" name="algorithm" value="all"><button class="btn btn-primary" type="submit">Train and compare all three</button></form>
+  {% if evaluations %}<div class="table-wrap" style="margin-top:1.2rem"><table><thead><tr><th>Algorithm</th><th class="numeric">F1</th><th class="numeric">Recall</th><th class="numeric">Precision</th><th class="numeric">PR-AUC</th><th>Status</th></tr></thead><tbody>{% for item in evaluations %}<tr><td>{{ item.get_algorithm_display }}</td><td class="numeric">{{ item.f1_score|percent }}</td><td class="numeric">{{ item.recall|percent }}</td><td class="numeric">{{ item.precision|percent }}</td><td class="numeric">{{ item.pr_auc|percent }}</td><td>{% if item.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-neutral">Evaluated</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</section>
+<section class="card table-card">
+  <div class="card-header"><h2>Safe data preview</h2><span class="muted small">First {{ preview_rows|length }} rows · escaped values</span></div>
+  <div class="table-wrap"><table><thead><tr>{% for column in preview_columns %}<th{% if not forloop.first and not forloop.last %} class="numeric"{% endif %}>{{ column }}</th>{% endfor %}</tr></thead><tbody>{% for row in preview_rows %}<tr>{% for value in row %}<td{% if not forloop.first and not forloop.last %} class="numeric"{% endif %}>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</section>
+<div style="margin-top:1.4rem;display:flex;justify-content:space-between;gap:1rem"><a href="{% url 'staff:datasets' %}">← Back to datasets</a><form method="post" action="{% url 'staff:delete_dataset' pk=dataset.pk %}" data-confirm="Delete this dataset and its unused models? Datasets referenced by predictions are protected.">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Delete dataset</button></form></div>
+{% endblock %}

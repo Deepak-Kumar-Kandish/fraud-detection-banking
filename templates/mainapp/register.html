@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <section class="auth-intro">
+    <p class="eyebrow">User registration</p>
+    <h1>Start reviewing transaction risk.</h1>
+    <p>Create your profile with a securely hashed password. A staff member reviews new registrations before transaction verification is enabled.</p>
+    <ul class="check-list"><li>Approval-based account access</li><li>Private prediction history</li><li>Editable contact and profile details</li></ul>
+  </section>
+  <section class="card auth-card">
+    <h2>Create your account</h2>
+    <p class="muted">Fields marked * are required.</p>
+    <form method="post" enctype="multipart/form-data" class="form-stack">
+      {% csrf_token %}
+      {% include "includes/form.html" %}
+      <button class="btn btn-primary btn-block" type="submit">Register</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{% url 'userapp:login' %}">Sign in</a></p>
+  </section>
+</div>
+{% endblock %}

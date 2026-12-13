@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}User management{% endblock %}
+{% block content %}
+<div class="page-header"><p class="eyebrow">Access control</p><h1>User management</h1><p>Review registrations and control which accounts can access transaction verification.</p></div>
+<nav class="filter-tabs" aria-label="Filter users by status">
+  <a class="filter-tab {% if selected == 'all' %}active{% endif %}" href="{% url 'staff:users' %}">All <span>{{ counts.all }}</span></a>
+  <a class="filter-tab {% if selected == 'approved' %}active{% endif %}" href="{% url 'staff:users' %}?status=approved">Approved <span>{{ counts.approved }}</span></a>
+  <a class="filter-tab {% if selected == 'pending' %}active{% endif %}" href="{% url 'staff:users' %}?status=pending">Pending <span>{{ counts.pending }}</span></a>
+  <a class="filter-tab {% if selected == 'rejected' %}active{% endif %}" href="{% url 'staff:users' %}?status=rejected">Rejected <span>{{ counts.rejected }}</span></a>
+</nav>
+<div class="card table-card">
+  {% if page_obj.object_list %}<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Registered</th><th></th></tr></thead><tbody>
+  {% for profile in page_obj %}<tr><td><strong>{{ profile.full_name }}</strong></td><td>{{ profile.user.email }}</td><td>{{ profile.phone }}</td><td>{% if profile.status == 'approved' %}<span class="badge badge-success">Approved</span>{% elif profile.status == 'pending' %}<span class="badge badge-warning">Pending</span>{% else %}<span class="badge badge-danger">Rejected</span>{% endif %}</td><td>{{ profile.created_at|date:"d M Y" }}</td><td><a href="{% url 'staff:user_detail' pk=profile.pk %}">Review →</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{% include "includes/empty.html" with title="No matching users" message="Try another status filter or wait for a new registration." %}{% endif %}
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

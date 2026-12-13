@@ -1,0 +1,74 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Machine-learning decision support for banking transaction fraud detection.">
+  <title>{% block title %}FraudGuard{% endblock %} · FraudGuard</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script defer src="{% static 'js/app.js' %}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="{% url 'mainapp:home' %}" aria-label="FraudGuard home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 7v8c0 7.4-4.8 12.7-12 15C8.8 27.7 4 22.4 4 15V7l12-5Z" fill="currentColor" opacity=".18"/><path d="M16 4.8 25.5 8.7V15c0 5.8-3.6 10.1-9.5 12.3C10.1 25.1 6.5 20.8 6.5 15V8.7L16 4.8Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m11.5 15.5 3 3 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Fraud<strong>Guard</strong></span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle navigation" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        {% if user.is_authenticated %}
+          {% if user.is_staff %}
+            <a href="{% url 'staff:dashboard' %}">Dashboard</a>
+            <a href="{% url 'staff:datasets' %}">Datasets</a>
+            <a href="{% url 'staff:analysis' %}">Model analysis</a>
+          {% else %}
+            <a href="{% url 'userapp:dashboard' %}">Dashboard</a>
+            <a href="{% url 'userapp:predict' %}">Verify transaction</a>
+            <a href="{% url 'userapp:history' %}">History</a>
+            <a href="{% url 'userapp:profile' %}">Profile</a>
+          {% endif %}
+          <form method="post" action="{% url 'mainapp:logout' %}" class="inline-form">
+            {% csrf_token %}
+            <button class="btn btn-ghost btn-sm" type="submit">Sign out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'mainapp:home' %}">Home</a>
+          <a href="{% url 'mainapp:about' %}">About</a>
+          <a href="{% url 'mainapp:contact' %}">Contact</a>
+          <a href="{% url 'userapp:login' %}">User sign in</a>
+          <a href="{% url 'mainapp:admin_login' %}">Staff</a>
+          <a class="btn btn-primary btn-sm" href="{% url 'mainapp:register' %}">Create account</a>
+        {% endif %}
+      </nav>
+    </div>
+    {% if user.is_staff and request.resolver_match.namespace == 'staff' %}
+      {% include "adminapp/subnav.html" %}
+    {% endif %}
+  </header>
+
+  {% if messages %}
+    <div class="container alerts" aria-live="polite">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="main-content" class="container page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand brand-footer" href="{% url 'mainapp:home' %}">Fraud<strong>Guard</strong></a>
+        <p>Academic machine-learning decision support for banking transaction review.</p>
+      </div>
+      <p class="footer-note">Predictions are probabilistic risk indicators, not final banking decisions. Always apply human review and institutional policies.</p>
+    </div>
+  </footer>
+</body>
+</html>

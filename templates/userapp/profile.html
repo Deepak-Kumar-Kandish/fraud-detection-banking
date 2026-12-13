@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Your profile{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="profile-heading">
+    {% if profile.image %}<img class="avatar" src="{{ profile.image.url }}" alt="Profile picture for {{ profile.full_name }}">{% else %}<div class="avatar" aria-hidden="true">{{ profile.full_name|first }}</div>{% endif %}
+    <div><p class="eyebrow">Account settings</p><h1>Your profile</h1><p class="muted">Member since {{ user.date_joined|date:"F Y" }}</p></div>
+  </div>
+  <section class="card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-grid">{% include "includes/form.html" %}</div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Save changes</button><a class="btn btn-secondary" href="{% url 'userapp:dashboard' %}">Cancel</a></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

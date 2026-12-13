@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Review {{ profile.full_name }}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="profile-heading">
+    {% if profile.image %}<img class="avatar" src="{{ profile.image.url }}" alt="{{ profile.full_name }}">{% else %}<div class="avatar" aria-hidden="true">{{ profile.full_name|first }}</div>{% endif %}
+    <div><p class="eyebrow">Account review</p><h1>{{ profile.full_name }}</h1><p class="muted">{{ profile.user.email }}</p></div>
+  </div>
+  <div class="grid grid-2 align-start">
+    <section class="card"><h2>Profile details</h2><dl class="detail-list"><dt>Status</dt><dd>{{ profile.get_status_display }}</dd><dt>Phone</dt><dd>{{ profile.phone }}</dd><dt>Address</dt><dd>{{ profile.address|default:"—" }}</dd><dt>Registered</dt><dd>{{ profile.created_at|date:"d M Y, H:i" }}</dd><dt>Verifications</dt><dd>{{ prediction_count }}</dd></dl></section>
+    <section class="card"><h2>Update access</h2><p class="muted">Status checks run on every protected request, so changes apply to active sessions immediately.</p>
+      <form method="post" action="{% url 'staff:user_status' pk=profile.pk %}" class="form-stack">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% if profile.status != 'approved' %}<button class="btn btn-primary" type="submit" name="status" value="approved">Approve account</button>{% endif %}
+        {% if profile.status != 'pending' %}<button class="btn btn-secondary" type="submit" name="status" value="pending">Mark as pending</button>{% endif %}
+        {% if profile.status != 'rejected' %}<button class="btn btn-danger" type="submit" name="status" value="rejected">Reject access</button>{% endif %}
+      </form>
+      <hr style="border:0;border-top:1px solid var(--line);margin:1.4rem 0">
+      <form method="post" action="{% url 'staff:user_delete' pk=profile.pk %}" data-confirm="Delete this account and its prediction history? This cannot be undone.">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Delete account</button></form>
+    </section>
+  </div>
+  <p style="margin-top:1rem"><a href="{% url 'staff:users' %}">← Back to users</a></p>
+</div>
+{% endblock %}

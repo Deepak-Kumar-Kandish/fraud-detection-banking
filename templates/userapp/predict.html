@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load ml_extras %}
+{% block title %}Verify a transaction{% endblock %}
+{% block content %}
+<div class="page-header">
+  <p class="eyebrow">Transaction verification</p>
+  <h1>Assess fraud risk</h1>
+  <p>Enter the transaction amount and both account balances before and after the transfer.</p>
+</div>
+{% if active_model %}
+  <div class="notice" style="margin-bottom:1.2rem"><strong>{{ active_model.get_algorithm_display }} is active</strong><p>Transactions at or above a {{ active_model.threshold|percent }} fraud probability are flagged. Validation F1: {{ active_model.f1_score|percent }}; recall: {{ active_model.recall|percent }}.</p></div>
+{% else %}
+  <div class="alert alert-warning" style="margin-bottom:1.2rem">No trained model is active. Ask a staff member to train and activate a model.</div>
+{% endif %}
+<section class="card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">{% include "includes/form.html" %}</div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit" {% if not active_model %}disabled{% endif %}>Analyze transaction</button><a class="btn btn-secondary" href="{% url 'userapp:dashboard' %}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

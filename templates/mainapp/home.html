@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Banking fraud detection{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Machine learning for transaction review</p>
+    <h1>Find suspicious banking transactions before losses grow.</h1>
+    <p class="hero-lead">FraudGuard combines validated transaction data, balance-consistency features, and three comparable classifiers in one transparent Django workflow.</p>
+    <div class="button-row">
+      <a class="btn btn-primary btn-lg" href="{% url 'userapp:predict' %}">Verify a transaction</a>
+      <a class="btn btn-secondary btn-lg" href="{% url 'mainapp:about' %}">Explore the approach</a>
+    </div>
+    <div class="trust-row" aria-label="Project capabilities">
+      <span>Leakage-safe training</span>
+      <span>Private datasets</span>
+      <span>Auditable predictions</span>
+    </div>
+  </div>
+  <div class="hero-panel" aria-label="Fraud detection pipeline">
+    <div class="panel-topline"><span>LIVE WORKFLOW</span><span class="status-dot">Decision support</span></div>
+    <ol class="pipeline-list">
+      <li><span>01</span><div><strong>Validate</strong><small>Schema, values, labels, duplicates</small></div></li>
+      <li><span>02</span><div><strong>Engineer</strong><small>Balance errors, ratios, account signals</small></div></li>
+      <li><span>03</span><div><strong>Compare</strong><small>Logistic Regression, Naive Bayes, AdaBoost</small></div></li>
+      <li><span>04</span><div><strong>Review</strong><small>Fraud probability and recorded outcome</small></div></li>
+    </ol>
+    <div class="mini-metrics">
+      <div><strong>5</strong><span>Transaction types</span></div>
+      <div><strong>3</strong><span>ML classifiers</span></div>
+      <div><strong>6</strong><span>Quality metrics</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-heading">
+    <p class="eyebrow">End-to-end system</p>
+    <h2>From raw CSV to an explainable review queue</h2>
+    <p>Every stage matches the project documentation and is implemented as a tested, reusable module.</p>
+  </div>
+  <div class="grid grid-4">
+    <article class="card feature-card"><span class="feature-number">01</span><h3>Data preparation</h3><p>Validate required columns and numeric ranges, impute missing inputs, and remove exact duplicates before splitting.</p></article>
+    <article class="card feature-card"><span class="feature-number">02</span><h3>Feature engineering</h3><p>Capture balance mismatches, emptied origin accounts, zero-balance destinations, and amount-to-balance ratios.</p></article>
+    <article class="card feature-card"><span class="feature-number">03</span><h3>Balanced learning</h3><p>Stratify train and test data, then oversample only the training partition to prevent evaluation leakage.</p></article>
+    <article class="card feature-card"><span class="feature-number">04</span><h3>Measured monitoring</h3><p>Compare fraud-class F1, recall, precision, ROC-AUC, and PR-AUC while tracking prediction volume and risk rates.</p></article>
+  </div>
+</section>
+
+<section class="callout">
+  <div><p class="eyebrow">For staff reviewers</p><h2>Train, compare, and activate the right model.</h2><p>Use the staff workspace to manage account approval, upload validated CSV data, evaluate models, and monitor transaction outcomes.</p></div>
+  <a class="btn btn-light" href="{% url 'mainapp:admin_login' %}">Open staff workspace</a>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load ml_extras %}
+{% block title %}Prediction monitoring{% endblock %}
+{% block content %}
+<div class="page-header"><p class="eyebrow">Continuous monitoring</p><h1>Prediction log</h1><p>Monitor verification volume, transaction mix, model usage, and observed flag rates. Ground-truth outcomes are still required to measure live model quality.</p></div>
+<nav class="filter-tabs" aria-label="Filter prediction results"><a class="filter-tab {% if selected == 'all' %}active{% endif %}" href="{% url 'staff:predictions' %}">All outcomes</a><a class="filter-tab {% if selected == 'fraud' %}active{% endif %}" href="{% url 'staff:predictions' %}?result=fraud">Flagged</a><a class="filter-tab {% if selected == 'genuine' %}active{% endif %}" href="{% url 'staff:predictions' %}?result=genuine">Likely genuine</a></nav>
+<div class="card table-card">
+  {% if page_obj.object_list %}<div class="table-wrap"><table><thead><tr><th>Reference</th><th>Time</th><th>User</th><th>Type</th><th class="numeric">Amount</th><th>Model</th><th class="numeric">Probability</th><th>Result</th></tr></thead><tbody>
+  {% for item in page_obj %}<tr><td>#{{ item.pk }}</td><td>{{ item.created_at|date:"d M Y, H:i" }}</td><td>{{ item.user.email }}</td><td>{{ item.get_transaction_type_display }}</td><td class="numeric">{{ item.amount|floatformat:2 }}</td><td>{{ item.evaluation.get_algorithm_display }}</td><td class="numeric">{{ item.fraud_probability|percent }}</td><td>{% if item.is_fraud %}<span class="badge badge-danger">Flagged</span>{% else %}<span class="badge badge-success">Genuine</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{% include "includes/empty.html" with title="No matching predictions" message="Prediction records will appear after an approved user verifies a transaction." %}{% endif %}
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

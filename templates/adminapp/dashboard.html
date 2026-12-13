@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load ml_extras %}
+{% block title %}Staff dashboard{% endblock %}
+{% block content %}
+<div class="page-header"><p class="eyebrow">Staff workspace</p><h1>Operations and model health</h1><p>Manage user approval, datasets, model quality, and the live prediction stream.</p></div>
+<div class="stat-grid">
+  <a class="card stat-card" href="{% url 'staff:users' %}"><span class="stat-label">All users</span><strong class="stat-value">{{ user_stats.total }}</strong><span class="stat-note">Registered profiles</span></a>
+  <a class="card stat-card" href="{% url 'staff:users' %}?status=approved"><span class="stat-label">Approved</span><strong class="stat-value">{{ user_stats.approved }}</strong><span class="stat-note">Verification enabled</span></a>
+  <a class="card stat-card" href="{% url 'staff:users' %}?status=pending"><span class="stat-label">Pending</span><strong class="stat-value">{{ user_stats.pending }}</strong><span class="stat-note">Awaiting staff review</span></a>
+  <a class="card stat-card" href="{% url 'staff:users' %}?status=rejected"><span class="stat-label">Rejected</span><strong class="stat-value">{{ user_stats.rejected }}</strong><span class="stat-note">Access not permitted</span></a>
+</div>
+<div class="grid grid-3" style="margin-bottom:1.2rem">
+  <div class="card"><span class="stat-label">Prediction volume</span><strong class="stat-value">{{ prediction_total }}</strong><span class="stat-note">{{ prediction_flagged }} flagged transactions</span></div>
+  <div class="card"><span class="stat-label">Observed flag rate</span><strong class="stat-value">{{ prediction_fraud_rate|floatformat:1 }}%</strong><span class="stat-note">Operational indicator, not verified fraud prevalence</span></div>
+  <a class="card" href="{% url 'staff:datasets' %}"><span class="stat-label">Private datasets</span><strong class="stat-value">{{ dataset_count }}</strong><span class="stat-note">Validated CSV collections</span></a>
+</div>
+<section class="card" style="margin-bottom:1.2rem">
+  <div class="card-header"><h2>Active prediction model</h2><a href="{% url 'staff:analysis' %}">Compare models →</a></div>
+  {% if active_model %}
+    <div class="grid grid-4"><div><span class="stat-label">Algorithm</span><strong>{{ active_model.get_algorithm_display }}</strong></div><div><span class="stat-label">Dataset</span><strong>{{ active_model.dataset.original_name }}</strong></div><div><span class="stat-label">Fraud F1 / Recall</span><strong>{{ active_model.f1_score|percent }} / {{ active_model.recall|percent }}</strong></div><div><span class="stat-label">Trained</span><strong>{{ active_model.trained_at|date:"d M Y, H:i" }}</strong></div></div>
+  {% else %}{% include "includes/empty.html" with title="No active model" message="Upload a dataset and train all three algorithms to activate the best-performing run." %}{% endif %}
+</section>
+<section class="card table-card">
+  <div class="card-header"><h2>Latest predictions</h2><a href="{% url 'staff:predictions' %}">Full monitoring log →</a></div>
+  {% if recent_predictions %}<div class="table-wrap"><table><thead><tr><th>Time</th><th>User</th><th>Type</th><th class="numeric">Amount</th><th>Model</th><th class="numeric">Probability</th><th>Result</th></tr></thead><tbody>
+  {% for item in recent_predictions %}<tr><td>{{ item.created_at|date:"d M, H:i" }}</td><td>{{ item.user.email }}</td><td>{{ item.get_transaction_type_display }}</td><td class="numeric">{{ item.amount|floatformat:2 }}</td><td>{{ item.evaluation.get_algorithm_display }}</td><td class="numeric">{{ item.fraud_probability|percent }}</td><td>{% if item.is_fraud %}<span class="badge badge-danger">Flagged</span>{% else %}<span class="badge badge-success">Genuine</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{% include "includes/empty.html" with title="No predictions recorded" message="User verification activity and flag rates will appear here." %}{% endif %}
+</section>
+{% endblock %}

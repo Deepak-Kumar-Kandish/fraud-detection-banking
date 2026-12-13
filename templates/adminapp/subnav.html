@@ -1,0 +1,13 @@
+{% with current=request.resolver_match.url_name %}
+<div class="staff-bar">
+  <div class="container staff-bar-inner">
+    <a href="{% url 'staff:dashboard' %}" {% if current == 'dashboard' %}class="active"{% endif %}>Overview</a>
+    <a href="{% url 'staff:users' %}" {% if current == 'users' or current == 'user_detail' %}class="active"{% endif %}>Users</a>
+    <a href="{% url 'staff:datasets' %}" {% if 'dataset' in current %}class="active"{% endif %}>Datasets</a>
+    <a href="{% url 'staff:models' %}" {% if current == 'models' %}class="active"{% endif %}>Train models</a>
+    <a href="{% url 'staff:analysis' %}" {% if current == 'analysis' %}class="active"{% endif %}>Analysis</a>
+    <a href="{% url 'staff:predictions' %}" {% if current == 'predictions' %}class="active"{% endif %}>Prediction log</a>
+    <a class="staff-upload" href="{% url 'staff:upload_dataset' %}">+ Upload CSV</a>
+  </div>
+</div>
+{% endwith %}

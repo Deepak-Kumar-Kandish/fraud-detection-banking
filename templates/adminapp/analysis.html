@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load ml_extras %}
+{% block title %}Model analysis{% endblock %}
+{% block content %}
+<div class="page-header"><p class="eyebrow">Model evaluation</p><h1>Algorithm comparison</h1><p>Compare fraud-class performance on an identical held-out test set. Higher bars are better; F1-score is the primary selection metric.</p></div>
+<form method="get" action="{% url 'staff:analysis' %}" class="selector-form"><div class="field"><label for="dataset-select">Evaluated dataset</label><select class="form-control" id="dataset-select" name="dataset">{% for item in datasets %}<option value="{{ item.pk }}" {% if dataset and item.pk == dataset.pk %}selected{% endif %}>{{ item.original_name }}</option>{% endfor %}</select></div><button class="btn btn-secondary" type="submit">Compare</button></form>
+{% if evaluations %}
+  <section class="card table-card" style="margin-bottom:1.2rem">
+    <div class="card-header"><h2>{{ dataset.original_name }}</h2><span class="muted small">{{ evaluations.0.test_rows }} held-out test rows · seed 42</span></div>
+    <div class="table-wrap"><table class="metric-table"><thead><tr><th>Metric</th>{% for item in evaluations %}<th>{{ item.get_algorithm_display }}{% if item.is_active %} <span class="badge badge-success">Active</span>{% endif %}</th>{% endfor %}</tr></thead><tbody>
+    {% for row in metric_rows %}<tr><td>{{ row.label }}</td>{% for value in row.values %}<td><div class="metric-value"><strong>{{ value.percent|floatformat:2 }}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:{{ value.percent }}%"></div></div></td>{% endfor %}</tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <div class="grid grid-3">
+    {% for item in evaluations %}<article class="card"><div class="card-header"><h2>{{ item.get_algorithm_display }}</h2>{% if item.is_active %}<span class="badge badge-success">Active</span>{% endif %}</div><p class="muted small">Threshold {{ item.threshold|percent }} · trained {{ item.trained_at|date:"d M Y, H:i" }}</p><div class="confusion-grid"><div class="confusion-cell"><strong>{{ item.true_negative }}</strong><span>True negatives</span></div><div class="confusion-cell"><strong>{{ item.false_positive }}</strong><span>False positives</span></div><div class="confusion-cell"><strong>{{ item.false_negative }}</strong><span>False negatives</span></div><div class="confusion-cell"><strong>{{ item.true_positive }}</strong><span>True positives</span></div></div>{% if not item.is_active %}<form method="post" action="{% url 'staff:activate_model' pk=item.pk %}" style="margin-top:1rem">{% csrf_token %}<button class="btn btn-secondary btn-block" type="submit">Use for predictions</button></form>{% endif %}</article>{% endfor %}
+  </div>
+{% else %}
+  <div class="card">{% include "includes/empty.html" with title="No model evaluations yet" message="Select a dataset and train all three algorithms to generate a comparison." %}<p style="text-align:center"><a class="btn btn-primary" href="{% url 'staff:models' %}">Open model training</a></p></div>
+{% endif %}
+{% endblock %}

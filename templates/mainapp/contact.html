@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Contact and support{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-header">
+    <p class="eyebrow">Support</p>
+    <h1>Get help with the project</h1>
+    <p>Use the appropriate support path below. No placeholder contact details are published.</p>
+  </div>
+  <div class="grid grid-2">
+    <article class="card prose"><h2>Account access</h2><p>New accounts remain pending until approved. Contact the staff administrator assigned by your institution or project supervisor to approve, reject, or reactivate an account.</p><a href="{% url 'userapp:login' %}">Return to sign in →</a></article>
+    <article class="card prose"><h2>Setup and technical issues</h2><p>Follow the repository README for installation, migrations, demo data, training, and testing. Include the failing command and error message when reporting a reproducible issue.</p><a href="{% url 'mainapp:about' %}">Read the system overview →</a></article>
+  </div>
+</div>
+{% endblock %}

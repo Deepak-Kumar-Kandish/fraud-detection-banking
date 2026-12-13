@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ml_extras %}
+{% block title %}User dashboard{% endblock %}
+{% block content %}
+<div class="page-header page-header-row">
+  <div><p class="eyebrow">User workspace</p><h1>Hello, {{ user.profile.full_name }}</h1><p>Review transaction risk and keep a private record of your verification history.</p></div>
+  <a class="btn btn-primary" href="{% url 'userapp:predict' %}">New verification</a>
+</div>
+<div class="stat-grid">
+  <div class="card stat-card"><span class="stat-label">Total checks</span><strong class="stat-value">{{ total_predictions }}</strong><span class="stat-note">All recorded transactions</span></div>
+  <div class="card stat-card"><span class="stat-label">Flagged</span><strong class="stat-value">{{ flagged_predictions }}</strong><span class="stat-note">Require careful review</span></div>
+  <div class="card stat-card"><span class="stat-label">Likely genuine</span><strong class="stat-value">{{ genuine_predictions }}</strong><span class="stat-note">Below the active threshold</span></div>
+  <div class="card stat-card"><span class="stat-label">Account status</span><strong class="stat-value" style="color:var(--green)">Approved</strong><span class="stat-note">Verification enabled</span></div>
+</div>
+<div class="grid grid-2 align-start">
+  <section class="card">
+    <div class="card-header"><h2>Active model</h2>{% if active_model %}<span class="badge badge-success">Ready</span>{% else %}<span class="badge badge-warning">Not trained</span>{% endif %}</div>
+    {% if active_model %}
+      <h3>{{ active_model.get_algorithm_display }}</h3>
+      <p class="muted">Trained on {{ active_model.dataset.original_name }} using {{ active_model.train_rows|floatformat:0 }} training rows.</p>
+      <dl class="detail-list"><dt>Fraud F1-score</dt><dd>{{ active_model.f1_score|percent }}</dd><dt>Fraud recall</dt><dd>{{ active_model.recall|percent }}</dd><dt>Decision threshold</dt><dd>{{ active_model.threshold|percent }}</dd></dl>
+    {% else %}
+      <p class="muted">A staff member needs to train and activate a model before verification is available.</p>
+    {% endif %}
+  </section>
+  <section class="card prose">
+    <h2>Before you submit</h2>
+    <ul class="check-list"><li>Enter balances before and after the transaction for both accounts.</li><li>Use a positive amount and nonnegative balances.</li><li>Review the probability rather than relying on the label alone.</li></ul>
+    <a href="{% url 'mainapp:about' %}">How the model works →</a>
+  </section>
+</div>
+<section class="section" style="padding-bottom:0">
+  <div class="card table-card">
+    <div class="card-header"><h2>Recent verifications</h2><a href="{% url 'userapp:history' %}">View all →</a></div>
+    {% if recent_predictions %}
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th class="numeric">Amount</th><th>Model</th><th class="numeric">Fraud probability</th><th>Result</th></tr></thead><tbody>
+      {% for item in recent_predictions %}<tr><td>{{ item.created_at|date:"d M Y, H:i" }}</td><td>{{ item.get_transaction_type_display }}</td><td class="numeric">{{ item.amount|floatformat:2 }}</td><td>{{ item.evaluation.get_algorithm_display }}</td><td class="numeric">{{ item.fraud_probability|percent }}</td><td>{% if item.is_fraud %}<span class="badge badge-danger">Flagged</span>{% else %}<span class="badge badge-success">Likely genuine</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}{% include "includes/empty.html" with title="No verifications yet" message="Submit your first transaction to see its risk assessment here." %}{% endif %}
+  </div>
+</section>
+{% endblock %}

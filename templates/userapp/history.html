@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load ml_extras %}
+{% block title %}Verification history{% endblock %}
+{% block content %}
+<div class="page-header page-header-row"><div><p class="eyebrow">Audit record</p><h1>Verification history</h1><p>Only your account can access these transaction assessments.</p></div><a class="btn btn-primary" href="{% url 'userapp:predict' %}">New verification</a></div>
+<div class="card table-card">
+  {% if page_obj.object_list %}
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Date</th><th>Type</th><th class="numeric">Amount</th><th>Model</th><th class="numeric">Probability</th><th>Result</th><th></th></tr></thead><tbody>
+    {% for item in page_obj %}<tr><td>#{{ item.pk }}</td><td>{{ item.created_at|date:"d M Y, H:i" }}</td><td>{{ item.get_transaction_type_display }}</td><td class="numeric">{{ item.amount|floatformat:2 }}</td><td>{{ item.evaluation.get_algorithm_display }}</td><td class="numeric">{{ item.fraud_probability|percent }}</td><td>{% if item.is_fraud %}<span class="badge badge-danger">Flagged</span>{% else %}<span class="badge badge-success">Likely genuine</span>{% endif %}</td><td><a href="{% url 'userapp:result' pk=item.pk %}">Details →</a></td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}{% include "includes/empty.html" with title="No verification history" message="Completed transaction assessments will appear here." %}{% endif %}
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

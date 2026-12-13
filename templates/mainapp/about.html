@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}About the project{% endblock %}
+{% block content %}
+<div class="page-header">
+  <p class="eyebrow">Project overview</p>
+  <h1>Fraud detection designed for measurable decisions</h1>
+  <p>This project modernizes a Django banking-fraud application with secure account workflows and reproducible machine-learning pipelines.</p>
+</div>
+<div class="grid grid-2 align-start">
+  <section class="card prose">
+    <h2>What the system does</h2>
+    <p>Staff upload transaction CSV files, review a safe data preview, train three classifiers on the same stratified split, and activate a validated model. Approved users submit transaction details and receive a fraud probability with a persistent audit record.</p>
+    <h3>Dataset schema</h3>
+    <p>The bundled dataset uses a PaySim-style schema: transaction type, amount, origin balances before and after, destination balances before and after, and the binary <code>isFraud</code> target. It does not contain customer demographics.</p>
+    <h3>Engineered signals</h3>
+    <p>Balance equations are often broken by fraudulent transfers. The pipeline adds origin and destination balance errors, an amount-to-origin-balance ratio, and zero-balance indicators alongside the original features.</p>
+  </section>
+  <section class="card prose">
+    <h2>Models and metrics</h2>
+    <ul class="check-list">
+      <li><strong>Logistic Regression:</strong> interpretable linear baseline with log transformation and robust scaling.</li>
+      <li><strong>Multinomial Naive Bayes:</strong> fast probabilistic baseline using nonnegative scaled features.</li>
+      <li><strong>AdaBoost:</strong> ensemble of weak learners for nonlinear transaction patterns.</li>
+    </ul>
+    <p>Overall accuracy can hide missed fraud. Model selection therefore prioritizes fraud-class F1-score, followed by PR-AUC and recall.</p>
+    <div class="notice"><strong>Responsible use</strong><p>This academic system does not connect to a core banking platform and must not automatically block customers. Real deployment requires representative data, threshold cost analysis, drift monitoring, fairness testing, and regulatory review.</p></div>
+  </section>
+</div>
+{% endblock %}

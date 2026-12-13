@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load ml_extras %}
+{% block title %}Verification result{% endblock %}
+{% block content %}
+<div class="narrow">
+  <section class="card result-hero {% if prediction.is_fraud %}result-fraud{% else %}result-genuine{% endif %}">
+    <div class="result-icon" aria-hidden="true">{% if prediction.is_fraud %}!{% else %}✓{% endif %}</div>
+    <p class="eyebrow">Verification #{{ prediction.pk }}</p>
+    <h1>{% if prediction.is_fraud %}Flagged for fraud review{% else %}Likely genuine transaction{% endif %}</h1>
+    <p class="muted">{% if prediction.is_fraud %}This transaction matches patterns associated with fraud and should be reviewed before proceeding.{% else %}The estimated fraud probability is below the active decision threshold.{% endif %}</p>
+    <div class="result-probability">{{ prediction.fraud_probability|percent }}</div>
+    <p class="muted small">Estimated fraud probability · threshold {{ prediction.evaluation.threshold|percent }}</p>
+    <div class="progress-track" aria-label="Fraud probability"><div class="progress-fill {% if prediction.is_fraud %}danger{% else %}success{% endif %}" style="width:{{ prediction.fraud_probability|percent }}"></div></div>
+  </section>
+  <div class="grid grid-2 align-start">
+    <section class="card"><h2>Transaction details</h2><dl class="detail-list"><dt>Type</dt><dd>{{ prediction.get_transaction_type_display }}</dd><dt>Amount</dt><dd>{{ prediction.amount|floatformat:2 }}</dd><dt>Origin before</dt><dd>{{ prediction.old_balance_origin|floatformat:2 }}</dd><dt>Origin after</dt><dd>{{ prediction.new_balance_origin|floatformat:2 }}</dd><dt>Destination before</dt><dd>{{ prediction.old_balance_destination|floatformat:2 }}</dd><dt>Destination after</dt><dd>{{ prediction.new_balance_destination|floatformat:2 }}</dd></dl></section>
+    <section class="card prose"><h2>Assessment context</h2><dl class="detail-list"><dt>Model</dt><dd>{{ prediction.evaluation.get_algorithm_display }}</dd><dt>Checked</dt><dd>{{ prediction.created_at|date:"d M Y, H:i" }}</dd><dt>Validation recall</dt><dd>{{ prediction.evaluation.recall|percent }}</dd></dl><div class="notice"><strong>Human review required</strong><p>This score is a decision-support estimate. Confirm unusual activity through your institution's approved verification process.</p></div><div class="button-row"><a class="btn btn-primary" href="{% url 'userapp:predict' %}">Check another</a><a class="btn btn-secondary" href="{% url 'userapp:history' %}">View history</a></div></section>
+  </div>
+</div>
+{% endblock %}

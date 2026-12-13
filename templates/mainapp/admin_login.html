@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Staff sign in{% endblock %}
+{% block content %}
+<div class="auth-single card">
+  <p class="eyebrow">Restricted workspace</p>
+  <h1>Staff sign in</h1>
+  <p class="muted">Use a Django staff or superuser account. There are no hardcoded credentials.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% include "includes/form.html" %}
+    <button class="btn btn-primary btn-block" type="submit">Sign in to staff workspace</button>
+  </form>
+  <p class="auth-switch"><a href="{% url 'mainapp:home' %}">← Back to home</a></p>
+</div>
+{% endblock %}
